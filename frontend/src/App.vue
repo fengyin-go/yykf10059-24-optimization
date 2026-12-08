@@ -43,6 +43,7 @@ const navModules = [
   { label: "巡检区域", path: "/area" },
   { label: "巡检路线", path: "/route" },
   { label: "设备清册", path: "/equipment" },
+  { label: "设备卡领料", path: "/equipment-card" },
   { label: "签到记录", path: "/checkin" },
   { label: "读数抄表", path: "/reading" },
   { label: "缺陷登记", path: "/defect" },

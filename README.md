@@ -76,3 +76,23 @@ npm run build
 ## 工作台使用
 
 移动入口 /desk/index.html。使用 HTTPS 或 localhost 首次在线打开。草稿存于 localStorage，确认的日志存于 IndexedDB。支持定位、离线重开及 JSON 导出，数据按设备及站点保留。
+
+## 设备卡 · 改挂与领用凭据（M2 → M3 场景）
+
+入口：侧边栏「设备卡领料」或设备清册页右上角「打开设备卡 · 改挂领料」，路由 `/equipment-card`，移动端自适应。
+
+- 领域引擎：`frontend/src/domain/equipment-ledger.ts`（纯函数、无 DOM 依赖，可直接被 Node/Vitest 引用）。
+- 持久化：`frontend/src/data/equipment-ledger-store.ts`，文档键 `patrol-notes:equipment-ledger:v1`，首次打开自动播种 M2/M3 场景。
+- 服务层：`frontend/src/api/equipment-card-service.ts`；页面：`frontend/src/views/EquipmentCardView.vue`（页签：设备卡 / 领料页 / 改挂交割 / 台账对账 / 场景演练）。
+
+业务不变量（与 M2 五件改挂 M3、旧页迟到领两件的剧情对应）：
+
+1. 领用凭据一经签发即快照当时的设备号（如 `M2`）与领用时刻；改挂不覆盖，领料页凭同一凭据编号刷新/中断后都能查回原设备。
+2. 同一凭据编号或同一幂等提交键重复提交只扣一次库存；签发中断停在「签发中」，可凭原编号继续完成。
+3. 改挂单按实际交割量结算：交割期间旧设备页已签发的领用先入账，剩余余量才转入新设备；迟到凭据若在改挂结清后才回传，引擎会做重分类调整（旧设备侧冲回、新设备侧调减），台账始终对平。
+4. 尚未签发的旧设备页提交前以台账当前余量核对归属；已全数转出（如 M2：领用 2 + 交割 3 = 5）的余量不得再次发走。
+5. 凭据附注中的历史设备标记（`历史设备:M1`、`原设备号:M2`、`关联设备:M3` 等）始终解析展示。
+6. 设备卡上的「现场余量」与「库位同步结果」取自同一库存账户；台账对账页给出每台设备的期初/领用/转出/转入/结存与领用清单数量核对，M3 领料待办随交割更新（需求 5、到料 3、余下可发 3）。
+
+「场景演练」页签提供①→⑧的一键或分步推演，每步都写真实台账并在各页签可核对；「重置演练数据」可回到初始播种。关键元素均带 `data-testid`（如 `device-card-M2`、`device-M2-qty`、`voucher-lookup-input`、`voucher-result`、`btn-old-phone-sync`、`btn-transfer-create`、`btn-transfer-settle-<单号>`、`recon-closing-M2`、`todo-delivered-<待办号>`、`scene-run-all`）。
+

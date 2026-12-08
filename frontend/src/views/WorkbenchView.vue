@@ -6,6 +6,14 @@
         <p class="page-desc">{{ meta.desc }}</p>
       </div>
       <div class="page-actions">
+        <RouterLink
+          v-if="meta.key === 'equipment'"
+          to="/equipment-card"
+          class="btn"
+          data-testid="open-equipment-card"
+        >
+          打开设备卡 · 改挂领料
+        </RouterLink>
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
